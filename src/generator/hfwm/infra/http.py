@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import http.client
 import io
 import time
 from pathlib import Path
@@ -49,7 +50,7 @@ def fetch_url(url: str, *, timeout: int = 60) -> bytes:
             if err.code not in RETRY_STATUSES or attempt == RETRY_ATTEMPTS - 1:
                 raise
             delay = _retry_delay(attempt, err)
-        except (URLError, TimeoutError, ConnectionError):
+        except (URLError, TimeoutError, ConnectionError, http.client.HTTPException):
             if attempt == RETRY_ATTEMPTS - 1:
                 raise
             delay = _retry_delay(attempt, None)
